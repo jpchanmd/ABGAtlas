@@ -201,7 +201,16 @@ function compute(){
   const dAlveolar=target/aAratio,dFiO2=(dAlveolar+co2/rq)/dry,dFiPercent=dFiO2*100;
   const validAlv=alveolar>0&&dry>0&&aAratio>0&&aa>=-10;
   const invalidPhys=!validAlv;
-  const dx=(highAG&&ab.kind==='met-acid'?'High-anion-gap metabolic acidosis':ab.dx);
+  // Build one explicit synthesis rather than leaving additional processes only in the detail cards.
+  // In a high-gap metabolic acidosis, a delta ratio <0.8 supports an additional normal-gap acidosis.
+  const processes=[];
+  if(ab.kind==='met-acid'){
+    processes.push(highAG?'High-anion-gap metabolic acidosis':'Metabolic acidosis');
+    if(deltaGood&&delta<0.8)processes.push('concomitant normal-anion-gap metabolic acidosis');
+  }else processes.push(ab.dx);
+  if(comp.text.startsWith('Additional respiratory alkalosis'))processes.push('respiratory alkalosis');
+  if(comp.text.startsWith('Additional respiratory acidosis'))processes.push('respiratory acidosis');
+  const dx=processes.join(' + ');
   setText('dx',dx);setText('compbrief',comp.text);setText('kpi-pf',round(pf,0));setText('kpi-pf-band',pfBand);setText('kpi-ag',round(agc));setText('kpi-ag-band',highAG?'Above assumed 12 mEq/L reference':'Not elevated by this reference');
   setText('kpi-desired',validAlv?round(dFiPercent)+'%':'—');
   setText('oxygenbrief',`P/F ${round(pf,0)} (${pfBand.toLowerCase()}); A–a ${round(aa)} mmHg. ${fio2<=.21?'Room-air age upper reference ~'+round(expectedAA)+' mmHg.':'Elevated-FiO₂ A–a gradient cannot be judged using the room-air reference.'}`);
