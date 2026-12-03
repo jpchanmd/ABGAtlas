@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A step-by-step arterial blood gas calculator for acid–base interpretation, oxygenation, and estimated desired FiO₂.">
+<meta name="apple-mobile-web-app-title" content="ABG Atlas">
+<meta name="theme-color" content="#0c192a">
+<title>ABG Atlas | Step-by-Step ABG & Desired FiO₂ Calculator</title>
+<style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#152438;--sub:#536477;--line:#dce5ee;--navy:#0c192a;--blue:#2669db;--blue2:#eaf2ff;--teal:#157565;--teal2:#e6f5ef;--amber:#9a6312;--amber2:#fff5dd;--rose:#a94446;--rose2:#fdf0f0;--shadow:0 12px 35px rgba(11,33,65,.07);--rad:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.48;font-size:14px}
+.header{background:linear-gradient(113deg,#0b1a2b,#17375b 72%,#115366);color:white;padding:27px max(20px,calc((100vw - 1240px)/2)) 30px;border-bottom:4px solid #2e9b9c}.header .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8bd6da;font-weight:750}.header h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.7px;margin:7px 0 4px;font-weight:780}.header p{max-width:800px;margin:0;color:#c2d6e9;font-size:14px}.topnav{margin-top:20px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.topnav a{color:#eef7ff;border:1px solid #6687a5;border-radius:999px;padding:7px 12px;text-decoration:none;font-size:12px}.topnav a:hover{background:#ffffff23}
+.shell{max-width:1280px;margin:auto;padding:22px 20px 55px}.layout{display:grid;grid-template-columns:minmax(315px,.92fr) minmax(0,1.18fr);gap:18px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--shadow)}.panelhead{padding:19px 22px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead h2{font-size:17px;margin:0;letter-spacing:-.2px}.panelhead p{font-size:12px;margin:3px 0 0;color:var(--sub)}.panelbody{padding:19px 22px}.input-section+.input-section{margin-top:21px;padding-top:19px;border-top:1px solid var(--line)}.input-title{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800;color:#60738c;margin:0 0 12px}.input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-weight:650;color:#34465c;font-size:12px;margin-bottom:5px}.field .input-wrap{display:flex;align-items:center;position:relative}.field input{width:100%;border-radius:9px;border:1px solid #c9d5e4;background:#fbfdff;color:var(--ink);height:41px;font-size:16px;font-weight:650;padding:8px 46px 8px 11px;outline:none;transition:border-color .15s,box-shadow .15s}.field input:focus{border-color:#3979e5;box-shadow:0 0 0 3px rgba(38,105,219,.11)}.field input.invalid{border-color:#bf5152;background:#fff8f8}.field .unit{position:absolute;right:9px;color:#718198;font-size:11px;pointer-events:none}.field .hint{font-size:11px;color:#728198;margin-top:4px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.btn{font-weight:700;font-size:12px;padding:10px 14px;border-radius:9px;border:1px solid #b8c9dc;background:white;color:#254c76;cursor:pointer}.btn:hover{background:#eef5ff}.btn.primary{background:#2366d5;color:white;border-color:#2366d5}.btn.primary:hover{background:#1557be}.btn:focus-visible{outline:3px solid #97bdfd;outline-offset:2px}.ins-note{font-size:12px;color:#5c6e83;background:#f4f8fd;padding:12px 14px;border-radius:11px;margin-top:18px;border:1px solid #e0eaf4}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:17px 20px 0}.kpi{border-radius:12px;padding:14px 11px;background:#f2f6fc;border:1px solid #e1eaf5;min-height:100px}.kpi .cap{font-size:11px;font-weight:750;color:#5b708a;letter-spacing:.1px}.kpi .num{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:2px 0 0;white-space:nowrap}.kpi .small{font-size:11px;color:#5c6e81;margin-top:2px}.kpi.blue{background:var(--blue2);border-color:#d2e3ff}.kpi.blue .num{color:#164fbb}.kpi.teal{background:var(--teal2);border-color:#cae7dc}.kpi.teal .num{color:#166f5d}.kpi.amber{background:var(--amber2);border-color:#f1ddb3}.kpi.amber .num{color:#8a5910}.kpi.red{background:var(--rose2);border-color:#f4d4d4}.kpi.red .num{color:#aa3839}.kpi .num.compact{font-size:23px}
+.interpret{padding:16px 21px 19px}.inter-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:800;color:#68809a}.interpret .dx{font-weight:750;font-size:16px;margin:4px 0}.interpret .fine{font-size:12px;color:var(--sub);margin:4px 0 0}.alert{padding:12px 13px;border-radius:10px;border:1px solid #eecf87;background:#fff8e7;color:#6e4c14;font-size:12px;margin:12px 0 0}.alert.danger{border-color:#edbbbb;background:#fff0f0;color:#833238}.alert.info{border-color:#c8e1f1;background:#eff8fd;color:#244e68}.quickox{margin-top:14px;padding:12px 13px;border:1px solid #d9e6f1;border-radius:10px;background:#f7fbff;font-size:12px;color:#35526e}.quickox strong{color:#183f64}.quickox ul{margin:7px 0 0;padding-left:18px}.quickox li+li{margin-top:3px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:29px 0 13px}.section-head h2{font-size:21px;letter-spacing:-.5px;margin:0}.section-head p{color:var(--sub);font-size:12px;margin:2px 0 0}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.step{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--rad);overflow:hidden}.stepwide{grid-column:1/-1}.step-head{display:flex;gap:12px;align-items:flex-start;padding:18px 19px 9px}.step-index{flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#eaf2ff;color:#245bb3;font-weight:850;display:grid;place-items:center;font-size:13px}.step h3{font-size:15px;margin:1px 0 2px;letter-spacing:-.2px}.step .sub{font-size:11px;color:#6e8094}.stepbody{padding:3px 19px 18px}.math{background:#f5f8fc;border:1px solid #e4eaf2;padding:12px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#253d5b;margin:9px 0}.result{font-weight:750;font-size:13px;color:#0d568b;margin:10px 0 0}.plain{font-size:12px;color:#546578;margin:5px 0 0}.tag{display:inline-block;border-radius:6px;padding:4px 7px;font-weight:700;font-size:11px;background:#e8f5f0;color:#116a58;margin-top:7px}.tag.warn{background:#fff0df;color:#8a5212}.tag.danger{background:#fce8e7;color:#963538}.columns2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.foot{margin-top:19px;border:1px solid #cfdceb;border-radius:var(--rad);padding:19px 21px;background:#edf4fc;color:#34506a}.foot h3{margin:0 0 7px;font-size:15px}.foot p{font-size:12px;margin:7px 0}.foot strong{color:#1b4164}.smallprint{max-width:1040px;font-size:11px;color:#74869a;margin:22px 3px 0}.davenport{margin:16px 21px 20px;border:1px solid var(--line);border-radius:13px;padding:15px;background:#fbfdff}.davenport h3{font-size:15px;margin:0}.davenport p{font-size:12px;color:var(--sub);margin:3px 0 12px}.davenport svg{display:block;width:100%;height:auto}.davenport .axis{stroke:#91a5bd;stroke-width:1}.davenport .grid{stroke:#e0e8f1;stroke-width:1}.davenport .label{font:11px Inter,Arial,sans-serif;fill:#61758d}.davenport .zone{font:600 10px Inter,Arial,sans-serif;fill:#758aa2}.davenport .point{fill:#e4494d;stroke:white;stroke-width:2.5}.davenport .cross{stroke:#e4494d;stroke-width:1;stroke-dasharray:3 3}
+@media(min-width:890px){.inputs-sticky{position:sticky;top:16px}}@media(max-width:885px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.summary{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.shell{padding:14px 10px 35px}.header{padding:22px 15px}.panelhead,.panelbody{padding-left:16px;padding-right:16px}.summary{padding:12px 12px 0;gap:7px}.kpi{min-height:91px;padding:10px 8px}.kpi .num{font-size:20px}.kpi .num.compact{font-size:17px}.kpi .small{font-size:10px}.step-head{padding:15px 13px 8px}.stepbody{padding:3px 13px 15px}.columns2{grid-template-columns:1fr}.input-grid{gap:10px}}
+@media(max-width:885px){input[type=number]{font-size:16px;min-height:44px}.btn,.topnav a{min-height:44px;display:inline-flex;align-items:center}.math{overflow-wrap:anywhere}}
+@media print{.header{padding:12px 20px;background:white;color:black;border:0}.header p{color:#444}.topnav,.actions{display:none}.layout{display:block}.inputs-sticky{display:none}.summary{padding-top:10px}.shell{padding:0}.panel,.step{box-shadow:none;break-inside:avoid}.steps{display:block}.step{margin:9px 0}.foot{break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="eyebrow">Clinical decision support · Educational calculator</div>
+  <h1>ABG Atlas <span style="font-size:16px;color:#8ee0d5;font-weight:550">/ Calculations made visible</span></h1>
+  <p>Enter an arterial blood gas, serum chemistries, and oxygen settings. Every intermediate equation and the desired FiO₂ estimate updates instantly.</p>
+  <nav class="topnav"><a href="#measurements">Measurements</a><a href="#summary">Summary</a><a href="#calculations">All calculation steps</a><a href="#safety">Interpretation limits</a></nav>
+</header>
+<main class="shell">
+  <div class="layout">
+    <section class="panel inputs-sticky" id="measurements" aria-label="Measurements">
+      <div class="panelhead"><div><h2>01 / Patient measurements</h2><p>Example case is prefilled. Edit any value.</p></div><span style="background:#e2f6ef;color:#117462;font-weight:800;font-size:10px;padding:5px 9px;border-radius:99px">LIVE</span></div>
+      <div class="panelbody">
+        <div class="input-section"><div class="input-title">Arterial blood gas</div>
+          <div class="input-grid">
+            <div class="field"><label for="ph">pH</label><div class="input-wrap"><input id="ph" type="number" inputmode="decimal" step="0.01" min="6.7" max="7.8" value="7.29"><span class="unit">pH</span></div></div>
+            <div class="field"><label for="paco2">PaCO₂</label><div class="input-wrap"><input id="paco2" type="number" inputmode="decimal" step="1" min="1" value="30"><span class="unit">mmHg</span></div></div>
+            <div class="field"><label for="hco3">HCO₃⁻</label><div class="input-wrap"><input id="hco3" type="number" inputmode="decimal" step="1" min="1" value="14"><span class="unit">mEq/L</span></div></div>
+            <div class="field"><label for="pao2">PaO₂</label><div class="input-wrap"><input id="pao2" type="number" inputmode="decimal" step="1" min="1" value="60"><span class="unit">mmHg</span></div></div>
+          </div>
+        </div>
+        <div class="input-section"><div class="input-title">Serum chemistry</div>
+          <div class="input-grid">
+            <div class="field"><label for="na">Sodium</label><div class="input-wrap"><input id="na" type="number" inputmode="decimal" step="1" min="1" value="140"><span class="unit">mEq/L</span></div></div>
+            <div class="field"><label for="cl">Chloride</label><div class="input-wrap"><input id="cl" type="number" inputmode="decimal" step="1" min="0" value="104"><span class="unit">mEq/L</span></div></div>
+            <div class="field"><label for="alb">Albumin</label><div class="input-wrap"><input id="alb" type="number" inputmode="decimal" step="0.1" min="0.1" value="3"><span class="unit">g/dL</span></div><div class="hint">Enter 3.3 for a lab result of 33 g/L</div></div>
+            <div class="field"><label for="age">Patient age</label><div class="input-wrap"><input id="age" type="number" inputmode="decimal" step="1" min="1" value="60"><span class="unit">years</span></div></div>
+          </div>
+        </div>
+        <div class="input-section"><div class="input-title">Oxygen and target</div>
+          <div class="input-grid">
+            <div class="field"><label for="fio2">Actual FiO₂</label><div class="input-wrap"><input id="fio2" type="number" inputmode="decimal" step="1" min="21" max="100" value="21"><span class="unit">%</span></div><div class="hint">Enter 40, not 0.40</div></div>
+            <div class="field"><label for="target">Desired PaO₂</label><div class="input-wrap"><input id="target" type="number" inputmode="decimal" step="1" min="1" value="90"><span class="unit">mmHg</span></div></div>
+            <div class="field"><label for="pb">Barometric pressure</label><div class="input-wrap"><input id="pb" type="number" inputmode="decimal" step="1" min="100" value="760"><span class="unit">mmHg</span></div><div class="hint">760 ≈ sea level</div></div>
+            <div class="field"><label for="rq">Respiratory quotient</label><div class="input-wrap"><input id="rq" type="number" inputmode="decimal" step="0.05" min="0.5" max="1.2" value="0.8"><span class="unit">R</span></div></div>
+          </div>
+        </div>
+        <div class="actions"><button class="btn primary" id="copy" type="button">Copy ABG endorsement</button><button class="btn" id="reset" type="button">Reset example</button><button class="btn" id="clear" type="button">Clear all fields</button><button class="btn" onclick="window.print()" type="button">Print / save PDF</button></div>
+        <div class="ins-note">Use a <strong>measured or reliable set FiO₂</strong>. Nasal cannula FiO₂ inferred from flow rate is only a rough estimate, especially in tachypnea.</div>
+      </div>
+    </section>
+
+    <section class="panel" id="summary" aria-label="Calculated interpretation">
+      <div class="panelhead"><div><h2>02 / Clinical summary</h2><p>Changes automatically as values are entered.</p></div></div>
+      <div class="summary">
+        <div class="kpi blue"><div class="cap">P/F ratio</div><div class="num" id="kpi-pf">150</div><div class="small" id="kpi-pf-band">Moderate band</div></div>
+        <div class="kpi"><div class="cap">Corrected AG</div><div class="num" id="kpi-ag">24.5</div><div class="small" id="kpi-ag-band">Elevated</div></div>
+        <div class="kpi teal" id="desired-card"><div class="cap">Estimated dFiO₂</div><div class="num compact" id="kpi-desired">51.6%</div><div class="small">Model only; verify clinically</div></div>
+      </div>
+      <div class="interpret">
+        <div class="inter-label">Acid–base interpretation</div><div class="dx" id="dx">High-anion-gap metabolic acidosis</div><p class="fine" id="compbrief">Appropriate respiratory compensation.</p>
+        <div class="inter-label" style="margin-top:16px">Oxygenation interpretation</div><p class="fine" id="oxygenbrief">P/F ratio 150 with an elevated A–a gradient.</p>
+        <div id="warnings"></div>
+        <div class="quickox" id="quickox">Enter PaO₂, FiO₂, and age for bedside oxygenation reference calculations.</div>
+      </div>
+      <div class="davenport">
+        <h3>Harrison’s-style acid–base nomogram</h3>
+        <p>Adapted from the supplied Harrison’s Figure 58-1: pH against HCO₃⁻, with PaCO₂ isopleths and the acute/chronic compensation regions. The red point is the entered gas.</p>
+        <svg viewBox="0 0 600 520" role="img" aria-label="Clinical-style Davenport diagram with current blood gas point" id="davenport-svg"></svg>
+        <p class="fine" id="davenport-note"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="section-head" id="calculations"><div><h2>03 / Show the complete mathematics</h2><p>Formulas, substituted values, results, and physiological interpretation.</p></div></div>
+  <div class="steps">
+    <article class="step"><div class="step-head"><span class="step-index">1</span><div><h3>Primary acid–base disorder</h3><div class="sub">Determine whether the pH is acidemic or alkalemic</div></div></div><div class="stepbody"><div class="math" id="step1"></div><p class="result" id="step1r"></p><p class="plain">Acid–base direction depends on the HCO₃⁻ / PaCO₂ ratio; check sample consistency.</p></div></article>
+    <article class="step"><div class="step-head"><span class="step-index">2</span><div><h3>Secondary response / mixed disorders</h3><div class="sub">Compare actual gas values with predicted compensation</div></div></div><div class="stepbody"><div class="math" id="step2"></div><p class="result" id="step2r"></p><p class="plain">Respiratory conditions require clinical context to distinguish acute from chronic renal adaptation.</p></div></article>
+    <article class="step"><div class="step-head"><span class="step-index">3</span><div><h3>Anion gap, albumin correction, delta ratio</h3><div class="sub">Screen for additional metabolic processes</div></div></div><div class="stepbody"><div class="math" id="step3"></div><p class="result" id="step3r"></p><p class="plain">Uses an assumed normal anion gap of 12 mEq/L and baseline HCO₃⁻ of 24. Use local reference intervals when possible.</p></div></article>
+    <article class="step"><div class="step-head"><span class="step-index">4</span><div><h3>PaO₂ / FiO₂ (P/F ratio)</h3><div class="sub">Measure oxygenation impairment</div></div></div><div class="stepbody"><div class="math" id="step4"></div><p class="result" id="step4r"></p><p class="plain">P/F ≤ 300 is an oxygenation criterion used in ARDS classification, not a stand-alone ARDS diagnosis.</p></div></article>
+    <article class="step"><div class="step-head"><span class="step-index">5</span><div><h3>Alveolar oxygen and A–a gradient</h3><div class="sub">Alveolar gas equation: PAO₂ = FiO₂ × (Pᵦ − 47) − PaCO₂/R</div></div></div><div class="stepbody"><div class="math" id="step5"></div><p class="result" id="step5r"></p><p class="plain">The age-adjusted A–a reference is approximate and applies on room air, not elevated FiO₂.</p></div></article>
+    <article class="step"><div class="step-head"><span class="step-index">6</span><div><h3>Arterial / alveolar O₂ ratio (a/A)</h3><div class="sub">Model the transfer of alveolar oxygen into arterial blood</div></div></div><div class="stepbody"><div class="math" id="step6"></div><p class="result" id="step6r"></p><p class="plain">Assumes a/A remains constant when FiO₂ changes. This is frequently false with shunt and V/Q mismatch.</p></div></article>
+    <article class="step stepwide"><div class="step-head"><span class="step-index">7</span><div><h3>Desired FiO₂ (dFiO₂): show every substituted step</h3><div class="sub">Solve the alveolar gas equation after estimating desired alveolar PAO₂</div></div></div><div class="stepbody"><div class="math" id="step7"></div><p class="result" id="step7r"></p><p class="plain" id="step7foot">A theoretical oxygen requirement, not a device setting or flow prescription. Titrate against SpO₂, work of breathing, and repeat blood gas when warranted.</p></div></article>
+  </div>
+  <div class="foot" id="safety"><h3>Clinical safeguards and interpretation limits</h3>
+    <p><strong>Minimum safe plan:</strong> If unstable, address airway protection, work of breathing, circulation, SpO₂, mental status, and escalating respiratory support first. Avoid delaying stabilization to complete calculations.</p>
+    <p><strong>Ideal plan:</strong> Integrate ABG with serum chemistry, lactate/ketones as indicated, imaging, oxygen device, PEEP, and trends. Oxygen should be titrated to an appropriate saturation target and clinical response.</p>
+    <p><strong>Confidence:</strong> High for arithmetic with valid measured inputs; lower for interpreting an estimated FiO₂, and low for predicting actual oxygen response using a fixed a/A ratio.</p>
+    <p><strong>What would change the assessment?</strong> Inaccurate FiO₂, mixed venous/arterial sampling, sample handling problems, shifting PaCO₂, changing alveolar recruitment, or changing shunt/VQ mismatch.</p>
+  </div>
+  <p class="smallprint">ABG Atlas is an educational clinical calculation aid, not a certified medical device. Physiological estimates are not independently validated for clinical titration. Values calculated locally in your browser; no network connection or patient data upload required. Respiratory quotient R=0.8 and water vapor pressure 47 mmHg are assumed by default. A–a equation shown is the conventional simplified form.</p>
+  <p class="smallprint">Clinical references · Harrison’s Principles of Internal Medicine, acid–base disorders: supplied Fig. 58-1 and Tables 58-1, 58-2, and 58-4 (nomogram and compensation rules adapted for this interactive educational display) · <a href="https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders">MSD Manual acid–base disorders</a> · <a href="https://doi.org/10.1164/rccm.202303-0558WS">Global ARDS definition</a></p>
+</main>
+<script>
+'use strict';
+const ids=['ph','paco2','hco3','pao2','na','cl','alb','age','fio2','target','pb','rq'];
+const defaults={ph:'7.29',paco2:'30',hco3:'14',pao2:'60',na:'140',cl:'104',alb:'3',age:'60',fio2:'40',target:'80',pb:'760',rq:'0.8'};
+const $=id=>document.getElementById(id);let lastReport='';
+const round=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
+function setText(id,text){$(id).textContent=text}
+function compensate(hco3,co2,kind){
+  if(kind==='met-acid'){
+    const expected=1.5*hco3+8,lo=expected-2,hi=expected+2;
+    return {calc:`Winter's formula:\nExpected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2\n= 1.5 × ${round(hco3)} + 8 = ${round(expected)} ± 2 mmHg\nExpected range = ${round(lo)}–${round(hi)} mmHg\nMeasured PaCO₂ = ${round(co2)} mmHg`,text:co2>hi?'Additional respiratory acidosis (PaCO₂ too high).':co2<lo?'Additional respiratory alkalosis (PaCO₂ too low).':'Appropriate respiratory compensation.'};
+  }
+  if(kind==='met-alk'){
+    const expected=40+0.75*(hco3-24),lo=expected-5,hi=expected+5;
+    return {calc:`Harrison’s compensation estimate:\nExpected PaCO₂ ≈ 40 + 0.75 × (HCO₃⁻ − 24) ± 5\n= 40 + 0.75 × (${round(hco3)} − 24) = ${round(expected)} ± 5\nExpected range = ${round(lo)}–${round(hi)} mmHg\nMeasured PaCO₂ = ${round(co2)} mmHg`,text:co2>hi?'Additional respiratory acidosis is likely.':co2<lo?'Additional respiratory alkalosis is likely.':'Compensation is within the expected range.'};
+  }
+  if(kind==='resp-acid'){
+    const factor=(co2-40)/10,ac=24+factor,chr=24+4*factor;
+    const acute=Math.abs(hco3-ac)<=2, chronic=Math.abs(hco3-chr)<=3;
+    let text=acute&&chronic?'Observed HCO₃⁻ is compatible with both acute and chronic estimates.':acute?'Compatible with acute respiratory acidosis.':chronic?'Compatible with chronic respiratory acidosis.':hco3<ac-2&&hco3<chr-3?'Additional metabolic acidosis is likely.':hco3>ac+2&&hco3>chr+3?'Additional metabolic alkalosis is likely.':'Intermediate/discordant compensation: consider acute-on-chronic or a mixed disorder.';
+    return {calc:`PaCO₂ change = (${round(co2)} − 40)/10 = ${round(factor,2)} × 10 mmHg\nAcute HCO₃⁻ ≈ 24 + 1 × ${round(factor,2)} = ${round(ac)} (±2)\nChronic HCO₃⁻ ≈ 24 + 4 × ${round(factor,2)} = ${round(chr)} (±3)\nMeasured HCO₃⁻ = ${round(hco3)} mEq/L`,text};
+  }
+  if(kind==='resp-alk'){
+    const factor=(40-co2)/10,ac=24-2*factor,chr=24-4*factor;
+    const acute=Math.abs(hco3-ac)<=2, chronic=Math.abs(hco3-chr)<=3;
+    let text=acute&&chronic?'Observed HCO₃⁻ is compatible with both acute and chronic estimates.':acute?'Compatible with acute respiratory alkalosis.':chronic?'Compatible with chronic respiratory alkalosis.':hco3<Math.min(ac-2,chr-3)?'Additional metabolic acidosis is likely.':hco3>Math.max(ac+2,chr+3)?'Additional metabolic alkalosis is likely.':'Intermediate/discordant compensation: consider mixed or evolving disease.';
+    return {calc:`PaCO₂ decrease = (40 − ${round(co2)})/10 = ${round(factor,2)} × 10 mmHg\nAcute HCO₃⁻ ≈ 24 − 2 × ${round(factor,2)} = ${round(ac)} (±2)\nChronic HCO₃⁻ ≈ 24 − 4 × ${round(factor,2)} = ${round(chr)} (±3)\nMeasured HCO₃⁻ = ${round(hco3)} mEq/L`,text};
+  }
+  return {calc:'No single compensation rule applies until the primary acid–base process is identified. Re-evaluate alongside the patient’s clinical course and prior blood gases.',text:'Indeterminate or possibly mixed disorder.'}
+}
+function acidAssessment(ph,co2,hco3){
+  const actual=ph<7.35?'Acidemia':ph>7.45?'Alkalemia':'Near-normal pH';
+  let kind='unknown', dx='No unequivocal primary acid–base disorder';
+  if(ph<7.35){
+    if(hco3<24){kind='met-acid';dx='Metabolic acidosis';}
+    else if(co2>40){kind='resp-acid';dx='Respiratory acidosis';}
+  }else if(ph>7.45){
+    if(hco3>24){kind='met-alk';dx='Metabolic alkalosis';}
+    else if(co2<40){kind='resp-alk';dx='Respiratory alkalosis';}
+  }else{
+    if(hco3<22&&co2<40){kind='met-acid';dx='Metabolic acidosis / respiratory process with near-normal pH';}
+    else if(hco3>26&&co2>40){kind='met-alk';dx='Metabolic alkalosis / respiratory process with near-normal pH';}
+    else if(co2>45){kind='resp-acid';dx='Possible compensated respiratory acidosis';}
+    else if(co2<35){kind='resp-alk';dx='Possible compensated respiratory alkalosis';}
+    else if(hco3>=22&&hco3<=26&&co2>=35&&co2<=45){dx='No major acid–base disturbance apparent';}
+  }
+  const predicted=6.1+Math.log10(hco3/(.03*co2));
+  return {actual,kind,dx,predicted,pHdiscordance:Math.abs(predicted-ph)>0.07};
+}
+function drawDavenport(ph,hco3,co2){
+  const svg=$('davenport-svg'),x=v=>70+(v-7)*500/.8,y=v=>445-v*6.2,zone='#176f9f';
+  let out='<rect x="70" y="73" width="500" height="372" fill="#fff"/>';
+  for(let p=7;p<=7.8001;p+=.1)out+=`<line class="grid" x1="${x(p)}" x2="${x(p)}" y1="73" y2="445"/><text class="label" x="${x(p)}" y="470" text-anchor="middle">${p.toFixed(1)}</text>`;
+  for(let b=0;b<=60;b+=4)out+=`<line class="grid" x1="70" x2="570" y1="${y(b)}" y2="${y(b)}"/><text class="label" x="61" y="${y(b)+4}" text-anchor="end">${b}</text>`;
+  out+='<line class="axis" x1="70" y1="445" x2="570" y2="445"/><line class="axis" x1="70" y1="73" x2="70" y2="445"/><text class="label" x="320" y="505" text-anchor="middle">Arterial blood, pH</text><text class="label" transform="translate(22 259) rotate(-90)" text-anchor="middle">Arterial plasma [HCO₃⁻] (mmol/L)</text><text class="label" x="320" y="25" text-anchor="middle">Arterial blood [H⁺] (nmol/L)</text>';
+  [100,90,80,70,60,50,40,30,20].forEach(h=>{const p=9-Math.log10(h)*1;out+=`<line class="axis" x1="${x(p)}" x2="${x(p)}" y1="65" y2="73"/><text class="label" x="${x(p)}" y="58" text-anchor="middle">${h}</text>`});
+  out+=`<polygon points="70,433 160,415 225,394 282,358 330,300 345,283 330,350 285,400 208,425 70,433" fill="${zone}" opacity=".96"/><polygon points="126,298 175,265 205,255 205,280 158,293" fill="${zone}" opacity=".96"/><polygon points="190,292 215,180 270,112 300,160 325,285 314,267" fill="${zone}" opacity=".96"/><polygon points="370,305 405,155 430,108 472,106 465,225 445,286 420,320" fill="${zone}" opacity=".96"/><polygon points="392,300 505,340 470,365 412,326" fill="${zone}" opacity=".96"/><polygon points="322,330 360,314 385,330 360,350" fill="${zone}" opacity=".96"/>`;
+  [10,15,20,25,30,35,40,50,60,70,80,90,100,110,120].forEach(c=>{let pts=[];for(let p=7;p<=7.8;p+=.015){const b=.03*c*Math.pow(10,p-6.1);if(b<=60)pts.push(`${x(p).toFixed(1)},${y(b).toFixed(1)}`)}out+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#202a33" stroke-width="1.05"/>`});
+  out+='<g fill="#111" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600"><rect x="173" y="375" width="83" height="31" fill="white"/><text x="180" y="389">Metabolic<tspan x="180" dy="14">acidosis</tspan></text><rect x="230" y="171" width="84" height="47" fill="white"/><text x="238" y="186">Chronic<tspan x="238" dy="14">respiratory</tspan><tspan x="238" dy="14">acidosis</tspan></text><rect x="179" y="250" width="75" height="46" fill="white"/><text x="185" y="265">Acute<tspan x="185" dy="14">respiratory</tspan><tspan x="185" dy="14">acidosis</tspan></text><rect x="392" y="170" width="77" height="31" fill="white"/><text x="397" y="185">Metabolic<tspan x="397" dy="14">alkalosis</tspan></text><rect x="408" y="302" width="96" height="32" fill="white"/><text x="414" y="317">Acute respiratory<tspan x="414" dy="14">alkalosis</tspan></text><rect x="325" y="334" width="85" height="46" fill="white"/><text x="332" y="349">Chronic<tspan x="332" dy="14">respiratory</tspan><tspan x="332" dy="14">alkalosis</tspan></text><ellipse cx="324" cy="281" rx="32" ry="15" fill="white" stroke="#111"/><text x="301" y="286">Normal</text></g><g class="label" fill="#111"> <text x="255" y="91">120</text><text x="280" y="91">110</text><text x="302" y="91">100</text><text x="324" y="91">90</text><text x="347" y="91">80</text><text x="382" y="91">70</text><text x="426" y="91">60</text><text x="467" y="91">50</text><text x="548" y="91">40</text><text x="550" y="145">35</text><text x="550" y="181">30</text><text x="550" y="230">25</text><text x="550" y="278">20</text><text x="550" y="325">15</text><text x="550" y="368">10</text></g><text class="label" x="470" y="398">Pco₂ (mmHg)</text>';
+  if(Number.isFinite(ph)&&Number.isFinite(hco3)){out+=`<line class="cross" x1="${x(ph)}" x2="${x(ph)}" y1="${y(hco3)}" y2="445"/><line class="cross" x1="70" x2="${x(ph)}" y1="${y(hco3)}" y2="${y(hco3)}"/><circle class="point" cx="${x(ph)}" cy="${y(hco3)}" r="7"/>`;setText('davenport-note',`Point: pH ${round(ph,2)}, HCO₃⁻ ${round(hco3)} mEq/L${Number.isFinite(co2)?`, PaCO₂ ${round(co2)} mmHg`:''}. Black curves are approximate PaCO₂ isopleths.`)}else setText('davenport-note','Enter pH and HCO₃⁻ to plot the blood gas.');
+  svg.innerHTML=out;
+}
+function renderQuickOxygenGuide(n){
+  const hasPao2=Number.isFinite(n.pao2),hasFio2=Number.isFinite(n.fio2),hasAge=Number.isFinite(n.age);
+  if(!hasPao2||!hasFio2){$('quickox').textContent='Enter PaO₂ and FiO₂ for bedside oxygenation reference calculations.';return}
+  const fio2=n.fio2,expected=5*fio2;
+  let items=[`Expected PaO₂ by the rough bedside rule ≈ 5 × FiO₂(%): <strong>${round(expected,0)} mmHg</strong>. Current PaO₂ is ${round(n.pao2,0)} mmHg.`];
+  if(fio2===21){const severity=n.pao2<40?'Severe hypoxemia, estimated SpO₂ <75%.':n.pao2<60?'Moderate hypoxemia, estimated SpO₂ 75–89%.':n.pao2<80?'Mild hypoxemia, estimated SpO₂ 90–94%.':'No hypoxemia band by this room-air table.';items.unshift(`<strong>Room-air hypoxemia screen:</strong> ${severity}`)}
+  if(hasAge){const ageTarget=n.age<60?104-.43*n.age:80-(n.age-60);const proportion=fio2*ageTarget/n.pao2;items.push(`Age-derived reference PaO₂ target: <strong>${round(ageTarget,0)} mmHg</strong>. Proportional FiO₂ estimate to reach that target: <strong>${round(proportion,1)}%</strong>.`)}
+  $('quickox').innerHTML='<strong>Bedside oxygenation reference</strong><ul><li>'+items.join('</li><li>')+'</li></ul>';
+}
+function compute(){
+  const n={};let okay=true;
+  const checks={ph:v=>v>6.7&&v<7.8,paco2:v=>v>0&&v<200,hco3:v=>v>0&&v<80,pao2:v=>v>0&&v<700,na:v=>v>0&&v<250,cl:v=>v>=0&&v<250,alb:v=>v>0&&v<10,age:v=>v>=0&&v<=120,fio2:v=>v>=21&&v<=100,target:v=>v>0&&v<500,pb:v=>v>150&&v<1100,rq:v=>v>=0.5&&v<=1.2};
+  for(const k of ids){const el=$(k),s=el.value.trim();const v=Number(s);const valid=s!==''&&Number.isFinite(v)&&checks[k](v);el.classList.toggle('invalid',!valid);n[k]=s===''?NaN:v;if(!valid)okay=false;}
+  const acidReady=['ph','paco2','hco3'].every(k=>Number.isFinite(n[k])&&checks[k](n[k]));
+  drawDavenport(n.ph,n.hco3,n.paco2);
+  if(!okay&&acidReady){
+    for(const k of ids)if(!['ph','paco2','hco3'].includes(k)&&$(k).value.trim()==='')$(k).classList.remove('invalid');
+    const ab=acidAssessment(n.ph,n.paco2,n.hco3),comp=compensate(n.hco3,n.paco2,ab.kind);
+    setText('dx',ab.dx);setText('compbrief',comp.text);setText('kpi-pf','—');setText('kpi-desired','—');setText('kpi-pf-band','Enter PaO₂ + FiO₂');setText('oxygenbrief','Add oxygenation inputs for P/F ratio, A–a gradient, and desired FiO₂.');
+    setText('step1',`Measured pH = ${round(n.ph,2)} → ${ab.actual}\nHCO₃⁻ = ${round(n.hco3)} mEq/L\nPaCO₂ = ${round(n.paco2)} mmHg\nHenderson–Hasselbalch check = ${round(ab.predicted,3)}`);setText('step1r',ab.dx);setText('step2',comp.calc);setText('step2r',comp.text);
+    const rawAGReady=[n.na,n.cl,n.hco3].every(Number.isFinite);
+    if(rawAGReady){const ag=n.na-(n.cl+n.hco3);setText('kpi-ag',round(ag));setText('kpi-ag-band',Number.isFinite(n.alb)?'Albumin-corrected value unavailable':'Uncorrected AG — add albumin for correction');setText('step3',`AG = Na − (Cl + HCO₃⁻)\n= ${round(n.na)} − (${round(n.cl)} + ${round(n.hco3)})\n= ${round(ag)} mEq/L\n\nEnter albumin in g/dL to calculate the albumin-corrected AG and delta ratio.`);setText('step3r',`Uncorrected anion gap = ${round(ag)} mEq/L.`)}else{setText('kpi-ag','—');setText('kpi-ag-band','Enter Na + Cl');setText('step3','Enter Na, Cl, and HCO₃⁻ to calculate the anion gap.');setText('step3r','')}
+    for(let i=4;i<=7;i++){setText('step'+i,'Enter the additional measurements needed for this calculation.');setText('step'+i+'r','')}
+    renderQuickOxygenGuide(n);$('warnings').innerHTML='<div class="alert info">Partial acid–base interpretation shown from pH, PaCO₂, and HCO₃⁻. Add the other fields only for the calculations that require them.</div>';lastReport=`ABG Atlas — clinical endorsement\nABG: pH ${round(n.ph,2)} / PaCO₂ ${round(n.paco2)} / HCO₃⁻ ${round(n.hco3)}\nPrimary acid–base: ${ab.dx}\nCompensation: ${comp.text}`;return;
+  }
+  if(!okay){renderQuickOxygenGuide(n);setText('dx','Check red-highlighted inputs');setText('compbrief','Enter pH, PaCO₂, and HCO₃⁻ for an acid–base interpretation.');setText('oxygenbrief','');setText('kpi-pf','—');setText('kpi-ag','—');setText('kpi-desired','—');setText('kpi-pf-band','');setText('kpi-ag-band','');$('warnings').innerHTML='<div class="alert danger">Correct any entered value outside the supported range.</div>';for(let i=1;i<=7;i++){setText('step'+i,'Awaiting the required measurements.');setText('step'+i+'r','')}lastReport='';return;}
+  const {ph,paco2:co2,hco3,pao2,na,cl,alb,age, target,pb,rq}=n,fio2=n.fio2/100;
+  const ab=acidAssessment(ph,co2,hco3); const comp=compensate(hco3,co2,ab.kind);
+  const ag=na-(cl+hco3),agc=ag+2.5*(4-alb),delta=(agc-12)/(24-hco3);
+  const highAG=agc>12, deltaGood=highAG&&Math.abs(24-hco3)>0.5&&hco3<24;
+  const deltaText=!deltaGood?'Delta ratio not applicable without clear elevated AG and decreased bicarbonate.':delta<.4?'Low ratio: predominant non-gap acidosis; reassess assumptions.':delta<.8?'Possible simultaneous normal-gap metabolic acidosis.':delta<=2?'Compatible with predominant high-gap metabolic acidosis.':'Possible additional metabolic alkalosis or prior elevated HCO₃⁻.';
+  const pf=pao2/fio2,pfBand=pf<=100?'Severe oxygenation band':pf<=200?'Moderate oxygenation band':pf<=300?'Mild oxygenation band':'Above ARDS P/F threshold';
+  const dry=pb-47, alveolar=fio2*dry-co2/rq,aa=alveolar-pao2,aAratio=alveolar>0?pao2/alveolar:NaN,expectedAA=age/4+4;
+  const dAlveolar=target/aAratio,dFiO2=(dAlveolar+co2/rq)/dry,dFiPercent=dFiO2*100;
+  const validAlv=alveolar>0&&dry>0&&aAratio>0&&aa>=-10;
+  const invalidPhys=!validAlv;
+  const dx=(highAG&&ab.kind==='met-acid'?'High-anion-gap metabolic acidosis':ab.dx);
+  setText('dx',dx);setText('compbrief',comp.text);setText('kpi-pf',round(pf,0));setText('kpi-pf-band',pfBand);setText('kpi-ag',round(agc));setText('kpi-ag-band',highAG?'Above assumed 12 mEq/L reference':'Not elevated by this reference');
+  setText('kpi-desired',validAlv?round(dFiPercent)+'%':'—');
+  setText('oxygenbrief',`P/F ${round(pf,0)} (${pfBand.toLowerCase()}); A–a ${round(aa)} mmHg. ${fio2<=.21?'Room-air age upper reference ~'+round(expectedAA)+' mmHg.':'Elevated-FiO₂ A–a gradient cannot be judged using the room-air reference.'}`);
+  renderQuickOxygenGuide(n);
+  let warnings=[];
+  if(ab.pHdiscordance)warnings.push(['danger',`ABG mismatch: entered pH ${round(ph,2)} differs from Henderson–Hasselbalch predicted pH ${round(ab.predicted,2)}. Check values, units, sampling, and transcription.`]);
+  if(invalidPhys)warnings.push(['danger','Inconsistent physiological inputs: calculated alveolar oxygen is nonpositive or far below arterial oxygen. Check FiO₂, PaO₂, and sample quality.']);
+  if(validAlv&&dFiO2>1)warnings.push(['danger',`Estimated desired FiO₂ is ${round(dFiPercent)}%, above 100%. The fixed a/A model cannot reach this target; reassess respiratory support and physiology urgently if clinically hypoxemic.`]);
+  if(validAlv&&dFiO2<.21)warnings.push(['info',`Estimated desired FiO₂ is below room air (${round(dFiPercent)}%). Room air is the practical lower limit; consider gradual titration with monitoring.`]);
+  warnings.push(['info','dFiO₂ uses an assumed constant arterial/alveolar oxygen ratio; this model is unreliable in evolving pneumonia, pulmonary edema, atelectasis, and shunt. It is not a stand-alone oxygen order.']);
+  $('warnings').innerHTML=warnings.map(([level,message])=>`<div class="alert ${level}">${message}</div>`).join('');
+  setText('step1',`Measured pH = ${round(ph,2)} → ${ab.actual}\nHCO₃⁻ = ${round(hco3)} mEq/L\nPaCO₂ = ${round(co2)} mmHg\nHenderson–Hasselbalch check:\npH ≈ 6.1 + log₁₀[HCO₃⁻/(0.03×PaCO₂)]\n= 6.1 + log₁₀[${round(hco3)}/(0.03×${round(co2)})]\n= ${round(ab.predicted,3)}`);setText('step1r',ab.dx);
+  setText('step2',comp.calc);setText('step2r',comp.text);
+  setText('step3',`AG = Na − (Cl + HCO₃⁻)\n= ${round(na)} − (${round(cl)} + ${round(hco3)}) = ${round(ag)} mEq/L\n\nAGc = AG + 2.5 × (4 − albumin)\n= ${round(ag)} + 2.5 × (4 − ${round(alb)})\n= ${round(agc)} mEq/L\n\nDelta ratio = (AGc − 12) / (24 − HCO₃⁻)\n= (${round(agc)} − 12) / (24 − ${round(hco3)})\n= ${deltaGood?round(delta,2):'Not applicable'}`);setText('step3r',`Corrected AG ${round(agc)}. ${deltaText}`);
+  setText('step4',`FiO₂ fraction = ${round(n.fio2)}% ÷ 100 = ${round(fio2,3)}\nP/F = PaO₂ / FiO₂\n= ${round(pao2)} / ${round(fio2,3)}\n= ${round(pf,1)}`);setText('step4r',pfBand+'. These are oxygenation bands, not stand-alone ARDS diagnostic labels.');
+  setText('step5',`Dry gas pressure = Pᵦ − 47 = ${round(pb)} − 47 = ${round(dry)}\nPAO₂ = FiO₂ × (Pᵦ − 47) − PaCO₂/R\n= ${round(fio2,3)} × ${round(dry)} − ${round(co2)}/${round(rq,2)}\n= ${round(fio2*dry,1)} − ${round(co2/rq,1)}\n= ${round(alveolar,1)} mmHg\n\nA–a = PAO₂ − PaO₂\n= ${round(alveolar,1)} − ${round(pao2,1)}\n= ${round(aa,1)} mmHg\n\nRoom-air age reference ≈ age/4 + 4\n= ${round(age)}/4 + 4 = ${round(expectedAA,1)} mmHg`);setText('step5r',fio2<=.21?(aa>expectedAA?`A–a exceeds the age-adjusted room-air reference.`:'A–a is within the approximate age-adjusted room-air reference.'):'A–a calculated. Age-based room-air reference is not valid at this supplemental FiO₂.');
+  setText('step6',`a/A ratio = PaO₂ / PAO₂\n= ${round(pao2)} / ${round(alveolar,1)}\n= ${validAlv?round(aAratio,4):'Not physiologically computable'}`);setText('step6r',validAlv?`Estimated a/A ratio = ${round(aAratio,4)}.`:'Invalid alveolar oxygen value; recheck measurements.');
+  setText('step7',`TARGET: desired PaO₂ = ${round(target)} mmHg\n\n(1) Desired PAO₂ = desired PaO₂ / (a/A)\n= ${round(target)} / ${validAlv?round(aAratio,4):'—'}\n= ${validAlv?round(dAlveolar,1):'—'} mmHg\n\n(2) Solve alveolar gas equation for FiO₂:\ndFiO₂ = [desired PAO₂ + PaCO₂/R] / (Pᵦ−47)\n= [${validAlv?round(dAlveolar,1):'—'} + ${round(co2)}/${round(rq,2)}] / ${round(dry)}\n= [${validAlv?round(dAlveolar+co2/rq,1):'—'}] / ${round(dry)}\n= ${validAlv?round(dFiO2,4):'—'}\n\n(3) Convert to percent:\ndFiO₂ (%) = ${validAlv?round(dFiO2,4):'—'} × 100\n= ${validAlv?round(dFiPercent,1)+'%':'—'}`);
+  setText('step7r',!validAlv?'dFiO₂ not calculable from this input set.':dFiO2>1?`Calculated ${round(dFiPercent,1)}% (exceeds physically deliverable 100% FiO₂).`:dFiO2<.21?`Calculated ${round(dFiPercent,1)}% (below ambient room air).`:`Theoretical desired FiO₂ ≈ ${round(dFiPercent,1)}%; not an oxygen prescription.`);
+  lastReport=`ABG Atlas — clinical endorsement\nABG: pH ${round(ph,2)} / PaCO₂ ${round(co2)} / HCO₃⁻ ${round(hco3)} / PaO₂ ${round(pao2)} on FiO₂ ${round(n.fio2)}%\nPrimary acid–base: ${dx}\nCompensation: ${comp.text}\nAG ${round(ag)}; albumin-corrected AG ${round(agc)}; delta ratio ${deltaGood?round(delta,2):'not applicable'}\nP/F ${round(pf,0)} (${pfBand})\nPAO₂ ${round(alveolar,1)} mmHg; A–a ${round(aa,1)} mmHg; a/A ${validAlv?round(aAratio,4):'not calculable'}\nTarget PaO₂ ${round(target)} mmHg; model-derived dFiO₂ ${validAlv?round(dFiPercent,1)+'%':'not calculable'}\nCaution: dFiO₂ assumes a constant a/A ratio; titrate support clinically.`;
+}
+for(const id of ids)$(id).addEventListener('input',compute);
+$('reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defaults))$(k).value=v;compute()});
+$('clear').addEventListener('click',()=>{for(const id of ids)if(!['fio2','target','pb','rq','na','cl','hco3'].includes(id))$(id).value='';Object.assign($('na'),{value:'140'});Object.assign($('cl'),{value:'104'});Object.assign($('hco3'),{value:'24'});Object.assign($('fio2'),{value:'21'});Object.assign($('target'),{value:'90'});Object.assign($('pb'),{value:'760'});Object.assign($('rq'),{value:'0.8'});compute();$('ph').focus()});
+$('copy').addEventListener('click',async()=>{if(!lastReport)return;const button=$('copy');try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(lastReport)}else{const a=document.createElement('textarea');a.value=lastReport;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}button.textContent='Copied!';setTimeout(()=>button.textContent='Copy ABG endorsement',1800)}catch{button.textContent='Copy failed — print instead';setTimeout(()=>button.textContent='Copy ABG endorsement',2200)}});
+compute();
+</script>
+</body>
+</html>
+
